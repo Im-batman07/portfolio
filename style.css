@@ -503,3 +503,39 @@ html.home-snap{scroll-snap-type:y mandatory;scroll-behavior:smooth;overscroll-be
   html.home-snap{scroll-behavior:auto}
   .cta-contact-card{transition:none}
 }
+
+/* Specificity fixes for the expanded panels and exact one-screen layout */
+.home-page main>.stats.stack-section>.stats-slide-shell{
+  width:100%;
+  max-width:1320px;
+  padding:0;
+  border:0;
+  margin-inline:auto;
+}
+.home-page main>.cta-band.stack-section>.cta-panel{
+  width:100%;
+  max-width:1320px;
+  margin-inline:auto;
+}
+@media(min-width:681px){
+  .stats-metric{min-height:184px}
+  .cta-contact-card{min-height:88px;padding:16px 19px}
+}
+@media(max-width:680px){
+  .home-page main>.feature.stack-section .project-card{
+    min-height:142px;
+    padding:17px;
+  }
+  .home-page main>.feature.stack-section .project-card p{
+    font-size:.68rem;
+    line-height:1.45;
+    max-width:94%;
+  }
+  .home-page main>.feature.stack-section .section-heading{margin:12px 0}
+  .home-page main>.feature.stack-section>br{display:none}
+  .home-page main>.feature.stack-section .project-preview-grid{margin-top:14px}
+  .home-page main>.cta-band.stack-section{
+    padding-top:28px;
+    padding-bottom:26px;
+  }
+}
