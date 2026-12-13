@@ -748,3 +748,64 @@ body.home-page:before{
   content:none!important;
   display:none!important;
 }
+
+
+/* Normal transition pace on desktop: no prolonged 700ms movement. */
+.home-page main>.stack-section,
+.home-page main>.stack-section.stack-visible{
+  transition-duration:350ms,350ms,350ms!important;
+}
+.home-page main>.stack-section.stack-entering{
+  animation-duration:350ms!important;
+}
+.home-page main>.stack-section.stack-entering-prev{
+  animation-duration:350ms!important;
+}
+.reveal,
+.reveal.visible{
+  transition-duration:350ms!important;
+}
+
+/* Mobile: restore native continuous scrolling. No sticky stacked panels,
+   no forced snap, no slide hijacking, and no full-screen panel locking. */
+@media(max-width:680px){
+  html.home-snap{
+    scroll-snap-type:none!important;
+    scroll-behavior:auto!important;
+    scroll-padding-top:0!important;
+    overscroll-behavior-y:auto!important;
+  }
+  .home-page main{
+    overflow:visible!important;
+  }
+  .home-page main>.stack-section,
+  .home-page main>.stack-section.stack-visible,
+  .home-page main>.stack-section.stack-entering,
+  .home-page main>.stack-section.stack-entering-prev{
+    position:relative!important;
+    top:auto!important;
+    min-height:0!important;
+    height:auto!important;
+    scroll-snap-align:none!important;
+    scroll-snap-stop:normal!important;
+    transform:none!important;
+    animation:none!important;
+    opacity:1!important;
+    filter:none!important;
+    will-change:auto!important;
+    transition:none!important;
+  }
+  .home-page main>.stats.stack-section,
+  .home-page main>.intro.stack-section,
+  .home-page main>.feature.stack-section,
+  .home-page main>.cta-band.stack-section{
+    min-height:0!important;
+  }
+  .home-page .stats-slide-shell,
+  .home-page .cta-panel{
+    min-height:0!important;
+  }
+  .home-page .stats-slide-shell{
+    padding-block:22px;
+  }
+}
