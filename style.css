@@ -940,3 +940,23 @@ body.home-page{
     radial-gradient(ellipse at 51% 60%,rgba(190,45,22,.15),transparent 39%),
     linear-gradient(90deg,rgba(23,16,22,.18) 0%,rgba(18,13,18,.08) 52%,rgba(11,10,16,.2) 100%)!important;
 }
+
+
+/* Make the canvas visible around/behind the glass navbar match the hero slide.
+   Keep the navbar's translucent glass styling independent. */
+html:has(body.home-page),
+body.home-page{
+  background:
+    radial-gradient(ellipse at 51% 60%,rgba(190,45,22,.15),transparent 39%),
+    linear-gradient(135deg,#171016 0%,#120d12 52%,#0b0a10 100%) fixed!important;
+  background-color:#171016!important;
+}
+body.home-page:before{
+  display:none!important;
+  content:none!important;
+}
+body.home-page main>.hero-showcase{
+  background:
+    radial-gradient(ellipse at 51% 60%,rgba(190,45,22,.15),transparent 39%),
+    linear-gradient(135deg,#171016 0%,#120d12 52%,#0b0a10 100%)!important;
+}
