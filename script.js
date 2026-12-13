@@ -60,7 +60,7 @@ if(document.body.classList.contains("home-page")){
     section.classList.add(index>current?"stack-entering":"stack-entering-prev");
 
     const finish=event=>{
-      if(event&& !["stackedSectionSlide","stackedSectionSlidePrev"].includes(event.animationName))return;
+      if(event&& !["stackedSectionReveal","stackedSectionRevealPrev"].includes(event.animationName))return;
       section.classList.remove("stack-entering","stack-entering-prev");
       section.removeEventListener("animationend",finish);
       if(unlockTimer)clearTimeout(unlockTimer);
