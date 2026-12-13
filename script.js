@@ -12,7 +12,8 @@ if(document.body.classList.contains("home-page")){
   const sections=Array.from(main?.querySelectorAll(":scope > .stack-section")||[]);
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HEADER_HEIGHT=()=>window.innerWidth<=900?64:76;
-  const ANIMATION_MS=700;
+  const STACK_REVEAL_DURATION_MS=700;
+  const ANIMATION_MS=STACK_REVEAL_DURATION_MS;
   let isAnimating=false;
   let wheelDelta=0;
   let wheelTimer=null;
