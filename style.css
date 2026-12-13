@@ -737,3 +737,14 @@ html.home-snap{
     min-height:calc(100svh - 104px);
   }
 }
+
+
+/* Home page only: remove the purple page layer visible behind the glass navbar.
+   Keep the navbar's own frosted-glass tint unchanged. */
+body.home-page{
+  background:#070707!important;
+}
+body.home-page:before{
+  content:none!important;
+  display:none!important;
+}
