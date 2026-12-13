@@ -917,3 +917,26 @@ body.home-page:before{display:none!important;}
     animation:none!important;
   }
 }
+
+
+/* Final home backdrop correction:
+   The black strip was coming from the hero section's own #070707 surface,
+   not only from the body background. Match the page canvas and hero surface. */
+html:has(body.home-page){
+  background:#171016!important;
+}
+body.home-page{
+  background:linear-gradient(135deg,#171016 0%,#120d12 52%,#0b0a10 100%) fixed!important;
+  background-color:#171016!important;
+}
+.home-page main{
+  background:transparent!important;
+}
+.home-page main>.hero-showcase{
+  background:linear-gradient(135deg,#171016 0%,#120d12 52%,#0b0a10 100%)!important;
+}
+.home-page main>.hero-showcase:before{
+  background:
+    radial-gradient(ellipse at 51% 60%,rgba(190,45,22,.15),transparent 39%),
+    linear-gradient(90deg,rgba(23,16,22,.18) 0%,rgba(18,13,18,.08) 52%,rgba(11,10,16,.2) 100%)!important;
+}
