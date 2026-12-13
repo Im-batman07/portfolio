@@ -809,3 +809,15 @@ body.home-page:before{
     padding-block:22px;
   }
 }
+
+
+/* Desktop stacked snap reveal only: keep the incoming panel animation at 700ms.
+   Normal UI/hover transitions remain 350ms; mobile native scrolling remains untouched. */
+@media (min-width:681px){
+  .home-page main>.stack-section.stack-entering{
+    animation-duration:700ms!important;
+  }
+  .home-page main>.stack-section.stack-entering-prev{
+    animation-duration:700ms!important;
+  }
+}
