@@ -6,13 +6,14 @@ window.addEventListener("scroll",()=>{const header=document.querySelector(".site
 
 // Homepage: reliable one-panel-at-a-time navigation.
 if(document.body.classList.contains("home-page")){
-  document.documentElement.classList.add("home-snap");
+  const isMobile=window.matchMedia("(max-width:680px)").matches;
+  if(!isMobile)document.documentElement.classList.add("home-snap");
 
   const main=document.querySelector(".home-page main");
   const sections=Array.from(main?.querySelectorAll(":scope > .stack-section")||[]);
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HEADER_HEIGHT=()=>window.innerWidth<=680?64:104;
-  const STACK_REVEAL_MS=700;
+  const STACK_REVEAL_MS=350;
   let isAnimating=false;
   let unlockTimer=null;
   let wheelDelta=0;
@@ -81,65 +82,40 @@ if(document.body.classList.contains("home-page")){
     sections.forEach(section=>section.classList.add("stack-visible"));
   }
 
-  // Desktop mouse wheel and trackpad: consume native scrolling and move one slide.
-  document.addEventListener("wheel",event=>{
-    if(event.ctrlKey||event.metaKey)return;
-    if(event.target.closest("input,textarea,select,[contenteditable='true']"))return;
-    event.preventDefault();
-    if(isAnimating)return;
-
-    const unit=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
-    wheelDelta+=event.deltaY*unit;
-    if(wheelTimer)clearTimeout(wheelTimer);
-    wheelTimer=setTimeout(()=>{wheelDelta=0;},140);
-
-    if(Math.abs(wheelDelta)>=28){
-      const direction=wheelDelta>0?1:-1;
-      wheelDelta=0;
-      goToSection(nearestSection()+direction);
-    }
-  },{passive:false,capture:true});
-
-  // Mobile vertical swipes become a single 700ms slide transition.
-  document.addEventListener("touchstart",event=>{
-    if(event.touches.length!==1){touching=false;return;}
-    if(event.target.closest("a,button,input,textarea,select,.bottom-nav")){touching=false;return;}
-    touchStartY=event.touches[0].clientY;
-    touchStartX=event.touches[0].clientX;
-    touching=true;
-    touchMoved=false;
-  },{passive:true});
-
-  document.addEventListener("touchmove",event=>{
-    if(!touching||event.touches.length!==1)return;
-    const dx=event.touches[0].clientX-touchStartX;
-    const dy=event.touches[0].clientY-touchStartY;
-    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){
-      touchMoved=true;
+  // Desktop only: one wheel gesture advances one stacked section.
+  // Mobile keeps the browser's native continuous touch scrolling.
+  if(!isMobile){
+    // Desktop mouse wheel and trackpad: consume native scrolling and move one slide.
+    document.addEventListener("wheel",event=>{
+      if(event.ctrlKey||event.metaKey)return;
+      if(event.target.closest("input,textarea,select,[contenteditable='true']"))return;
       event.preventDefault();
-    }
-  },{passive:false});
-
-  document.addEventListener("touchend",event=>{
-    if(!touching)return;
-    const touch=event.changedTouches[0];
-    const delta=touchStartY-touch.clientY;
-    if(touchMoved&&Math.abs(delta)>42&&!isAnimating){
-      goToSection(nearestSection()+(delta>0?1:-1));
-    }
-    touching=false;
-  },{passive:true});
-
-  // Keyboard and accessibility navigation.
-  document.addEventListener("keydown",event=>{
-    if(event.altKey||event.ctrlKey||event.metaKey)return;
-    if(event.target.closest("a,button,input,textarea,select,[contenteditable='true']"))return;
-    const next=["ArrowDown","PageDown"," "].includes(event.key);
-    const previous=["ArrowUp","PageUp"].includes(event.key);
-    if(!next&&!previous)return;
-    event.preventDefault();
-    goToSection(nearestSection()+(next?1:-1));
-  });
+      if(isAnimating)return;
+  
+      const unit=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
+      wheelDelta+=event.deltaY*unit;
+      if(wheelTimer)clearTimeout(wheelTimer);
+      wheelTimer=setTimeout(()=>{wheelDelta=0;},140);
+  
+      if(Math.abs(wheelDelta)>=28){
+        const direction=wheelDelta>0?1:-1;
+        wheelDelta=0;
+        goToSection(nearestSection()+direction);
+      }
+    },{passive:false,capture:true});
+  
+  
+    // Keyboard and accessibility navigation.
+    document.addEventListener("keydown",event=>{
+      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      if(event.target.closest("a,button,input,textarea,select,[contenteditable='true']"))return;
+      const next=["ArrowDown","PageDown"," "].includes(event.key);
+      const previous=["ArrowUp","PageUp"].includes(event.key);
+      if(!next&&!previous)return;
+      event.preventDefault();
+      goToSection(nearestSection()+(next?1:-1));
+    });
+  }
 }
 
 // Inject one consistent icon-based liquid-glass navigation on every page.
