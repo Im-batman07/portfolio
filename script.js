@@ -12,15 +12,14 @@ if(document.body.classList.contains("home-page")){
   const sections=Array.from(main?.querySelectorAll(":scope > .stack-section")||[]);
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const HEADER_HEIGHT=()=>window.innerWidth<=900?64:76;
-  const STACK_REVEAL_DURATION_MS=700;
-  const ANIMATION_MS=STACK_REVEAL_DURATION_MS;
+  const STACK_REVEAL_MS=700;
   let isAnimating=false;
+  let unlockTimer=null;
   let wheelDelta=0;
   let wheelTimer=null;
   let touchStartX=0,touchStartY=0,touching=false,touchMoved=false;
 
-  // Use normal-flow section heights. getBoundingClientRect() is unsuitable here
-  // because sticky panels keep their visual top position while scrolling.
+  // Calculate each panel's natural document position, independent of sticky positioning.
   const sectionTop=(index)=>{
     const mainTop=main.getBoundingClientRect().top+window.scrollY;
     const previousHeight=sections.slice(0,index).reduce((sum,section)=>sum+section.offsetHeight,0);
@@ -36,37 +35,38 @@ if(document.body.classList.contains("home-page")){
     return nearest;
   };
 
+  // Align the target panel with the sticky stack, then animate the incoming panel
+  // upward over the previous panel. The visual reveal is exactly 700ms.
   const goToSection=(requestedIndex)=>{
     if(isAnimating||!sections.length)return;
     const index=Math.max(0,Math.min(sections.length-1,requestedIndex));
-    const target=sectionTop(index);
-    const start=window.scrollY;
-    const distance=target-start;
-    if(Math.abs(distance)<2)return;
+    const section=sections[index];
+    if(index===nearestSection())return;
 
     isAnimating=true;
-    sections[index].classList.add("stack-visible");
+    if(unlockTimer)clearTimeout(unlockTimer);
+    window.scrollTo({top:sectionTop(index),left:0,behavior:"auto"});
+    section.classList.add("stack-visible");
 
     if(reducedMotion){
-      window.scrollTo(0,target);
+      section.classList.remove("stack-entering");
       isAnimating=false;
       return;
     }
 
-    const started=performance.now();
-    const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-    const animate=now=>{
-      const progress=Math.min(1,(now-started)/ANIMATION_MS);
-      const eased=easeInOutCubic(progress);
-      window.scrollTo(0,start+distance*eased);
-      if(progress<1){
-        requestAnimationFrame(animate);
-      }else{
-        window.scrollTo(0,target);
-        isAnimating=false;
-      }
+    section.classList.remove("stack-entering");
+    void section.offsetWidth;
+    section.classList.add("stack-entering");
+
+    const finish=event=>{
+      if(event&&event.animationName!=="stackedSectionRise")return;
+      section.classList.remove("stack-entering");
+      section.removeEventListener("animationend",finish);
+      if(unlockTimer)clearTimeout(unlockTimer);
+      isAnimating=false;
     };
-    requestAnimationFrame(animate);
+    section.addEventListener("animationend",finish);
+    unlockTimer=setTimeout(()=>finish(),STACK_REVEAL_MS+80);
   };
 
   if("IntersectionObserver" in window){
