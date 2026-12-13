@@ -539,3 +539,35 @@ html.home-snap{scroll-snap-type:y mandatory;scroll-behavior:smooth;overscroll-be
     padding-bottom:26px;
   }
 }
+
+/* Scroll fix: JavaScript owns slide navigation; avoid native snap competing with it. */
+html.home-snap{
+  scroll-snap-type:none!important;
+  scroll-behavior:auto!important;
+  overscroll-behavior-y:none;
+}
+.home-page main>.stack-section{
+  scroll-snap-align:none!important;
+  scroll-snap-stop:normal!important;
+  transition:
+    transform 700ms cubic-bezier(.22,.72,.18,1),
+    opacity 700ms ease,
+    filter 700ms ease!important;
+}
+.home-page main>.stack-section.stack-visible{
+  transition:
+    transform 700ms cubic-bezier(.22,.72,.18,1),
+    opacity 700ms ease,
+    filter 700ms ease!important;
+}
+@media(max-width:680px){
+  .home-page{
+    touch-action:pan-x;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page main>.stack-section,
+  .home-page main>.stack-section.stack-visible{
+    transition:none!important;
+  }
+}
