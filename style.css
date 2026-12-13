@@ -212,3 +212,158 @@
     padding-inline:0;
   }
 }
+
+/* Homepage: viewport snap + stacked section reveal */
+html.home-snap{
+  scroll-snap-type:y mandatory;
+  scroll-padding-top:76px;
+}
+.home-page main{
+  position:relative;
+  isolation:isolate;
+}
+.home-page main > .stack-section{
+  position:sticky;
+  top:76px;
+  min-height:calc(100svh - 76px);
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  isolation:isolate;
+  transition:transform .78s cubic-bezier(.2,.72,.18,1),opacity .78s ease,filter .78s ease;
+  transform:translateY(32px) scale(.985);
+  opacity:.88;
+  filter:saturate(.88);
+}
+.home-page main > .stack-section.stack-visible{
+  transform:translateY(0) scale(1);
+  opacity:1;
+  filter:saturate(1);
+}
+.home-page main > .stack-section:nth-child(1){z-index:1}
+.home-page main > .stack-section:nth-child(2){z-index:2}
+.home-page main > .stack-section:nth-child(3){z-index:3}
+.home-page main > .stack-section:nth-child(4){z-index:4}
+.home-page main > .stack-section:nth-child(5){z-index:5}
+
+/* Give each stacked layer an opaque surface so it cleanly covers the previous one. */
+.home-page main > .stats.stack-section{
+  width:100%;
+  max-width:none;
+  margin-inline:0;
+  padding:clamp(32px,7vh,76px) clamp(24px,8vw,140px);
+  border:0;
+  border-radius:0;
+  background:linear-gradient(145deg,#111018 0%,#1a1018 54%,#0b0a10 100%);
+  align-content:center;
+}
+.home-page main > .intro.stack-section{
+  width:100%;
+  max-width:none;
+  margin-inline:0;
+  padding:clamp(54px,9vh,100px) clamp(24px,8vw,140px);
+  background:linear-gradient(145deg,#101018 0%,#17131f 58%,#0b0a11 100%);
+}
+.home-page main > .feature.stack-section{
+  width:100%;
+  max-width:none;
+  margin-inline:0;
+  padding:clamp(48px,8vh,90px) clamp(24px,8vw,140px);
+  background:linear-gradient(145deg,#0d0c12 0%,#171019 58%,#09090e 100%);
+}
+.home-page main > .cta-band.stack-section{
+  width:100%;
+  max-width:none;
+  margin-inline:0;
+  padding:clamp(54px,10vh,110px) clamp(24px,8vw,140px);
+  min-height:calc(100svh - 76px);
+  background:linear-gradient(135deg,#171016 0%,#260f13 55%,#0b0a10 100%);
+}
+
+/* Keep each section's actual content aligned and readable at wide sizes. */
+.home-page main > .stats.stack-section > div{
+  max-width:340px;
+}
+.home-page main > .intro.stack-section > *,
+.home-page main > .feature.stack-section > *,
+.home-page main > .cta-band.stack-section > *{
+  width:100%;
+  max-width:1160px;
+  margin-inline:auto;
+}
+.home-page main > .intro.stack-section > .section-label,
+.home-page main > .feature.stack-section > .section-label{
+  margin-bottom:24px;
+}
+.home-page main > .stats.stack-section{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:18px;
+}
+.home-page main > .stats.stack-section > div{
+  padding:20px clamp(8px,2vw,26px);
+  border-right:1px solid rgba(255,255,255,.17);
+}
+.home-page main > .stats.stack-section > div:last-child{border-right:0}
+
+@media(max-width:900px){
+  html.home-snap{scroll-padding-top:64px}
+  .home-page main > .stack-section{
+    top:64px;
+    min-height:calc(100svh - 64px);
+  }
+  .home-page main > .stats.stack-section{
+    padding-inline:clamp(20px,5vw,52px);
+  }
+  .home-page main > .intro.stack-section,
+  .home-page main > .feature.stack-section,
+  .home-page main > .cta-band.stack-section{
+    padding-inline:clamp(20px,5vw,52px);
+  }
+}
+@media(max-width:680px){
+  html.home-snap{
+    scroll-snap-type:y proximity;
+    scroll-padding-top:64px;
+  }
+  .home-page main > .stack-section{
+    top:64px;
+    min-height:calc(100svh - 64px);
+    scroll-snap-stop:normal;
+    transform:translateY(22px) scale(.99);
+  }
+  .home-page main > .stack-section.stack-visible{
+    transform:translateY(0) scale(1);
+  }
+  .home-page main > .stats.stack-section{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-content:center;
+    gap:10px;
+    padding:52px 24px;
+  }
+  .home-page main > .stats.stack-section > div{
+    padding:22px 12px;
+    border:0;
+    border-bottom:1px solid rgba(255,255,255,.16);
+  }
+  .home-page main > .intro.stack-section,
+  .home-page main > .feature.stack-section,
+  .home-page main > .cta-band.stack-section{
+    padding:62px 22px;
+  }
+  .home-page main > .feature.stack-section .project-preview-grid{
+    grid-template-columns:1fr;
+    gap:12px;
+  }
+  .home-page main > .feature.stack-section .project-card{
+    min-height:210px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  html.home-snap{scroll-snap-type:y proximity;scroll-behavior:auto}
+  .home-page main > .stack-section,
+  .home-page main > .stack-section.stack-visible{
+    transition:none;
+    transform:none;
+    filter:none;
+  }
+}
