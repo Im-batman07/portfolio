@@ -58,11 +58,38 @@ if(document.body.classList.contains("home-page")){
     overlay.setAttribute("aria-hidden","true");
 
     const preview=section.cloneNode(true);
+
+    // Copy the live rendered styles so selectors scoped to main > section
+    // still look identical when the slide is temporarily displayed in an overlay.
+    const sourceNodes=[section,...section.querySelectorAll("*")];
+    const previewNodes=[preview,...preview.querySelectorAll("*")];
+    sourceNodes.forEach((source,nodeIndex)=>{
+      const computed=getComputedStyle(source);
+      const targetNode=previewNodes[nodeIndex];
+      for(let propertyIndex=0;propertyIndex<computed.length;propertyIndex++){
+        const property=computed[propertyIndex];
+        targetNode.style.setProperty(property,computed.getPropertyValue(property),computed.getPropertyPriority(property));
+      }
+    });
+
     preview.classList.remove("stack-entering","stack-entering-prev","stack-transition-next","stack-transition-prev");
     preview.classList.add("stack-transition-preview","stack-visible","visible");
     preview.querySelectorAll(".reveal").forEach(item=>item.classList.add("visible"));
     preview.querySelectorAll("[id]").forEach(item=>item.removeAttribute("id"));
     preview.removeAttribute("id");
+    preview.style.setProperty("position","relative","important");
+    preview.style.setProperty("top","auto","important");
+    preview.style.setProperty("left","auto","important");
+    preview.style.setProperty("right","auto","important");
+    preview.style.setProperty("bottom","auto","important");
+    preview.style.setProperty("width","100%","important");
+    preview.style.setProperty("max-width","none","important");
+    preview.style.setProperty("height","100%","important");
+    preview.style.setProperty("min-height","100%","important");
+    preview.style.setProperty("margin","0","important");
+    preview.style.setProperty("transform","none","important");
+    preview.style.setProperty("opacity","1","important");
+    preview.style.setProperty("overflow-y","auto","important");
     overlay.appendChild(preview);
     document.body.appendChild(overlay);
 
