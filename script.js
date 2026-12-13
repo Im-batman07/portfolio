@@ -15,60 +15,61 @@ if(document.body.classList.contains("home-page")){
   const HEADER_HEIGHT=()=>window.innerWidth<=680?64:104;
   const STACK_REVEAL_MS=700;
   let isAnimating=false;
-  let unlockTimer=null;
   let wheelDelta=0;
   let wheelTimer=null;
-  let touchStartX=0,touchStartY=0,touching=false,touchMoved=false;
 
-  // Calculate each panel's natural document position, independent of sticky positioning.
+  // Sticky sections remain in normal document flow; calculate their snap positions
+  // from the main container and the full heights of all sections before them.
   const sectionTop=(index)=>{
     const mainTop=main.getBoundingClientRect().top+window.scrollY;
-    const previousHeight=sections.slice(0,index).reduce((sum,section)=>sum+section.offsetHeight,0);
-    return Math.max(0,mainTop+previousHeight-HEADER_HEIGHT());
+    const precedingHeight=sections.slice(0,index).reduce((total,section)=>total+section.offsetHeight,0);
+    return Math.max(0,mainTop+precedingHeight-HEADER_HEIGHT());
   };
 
   const nearestSection=()=>{
-    let nearest=0,distance=Infinity;
+    let nearest=0;
+    let minDistance=Infinity;
     sections.forEach((section,index)=>{
-      const d=Math.abs(window.scrollY-sectionTop(index));
-      if(d<distance){distance=d;nearest=index;}
+      const distance=Math.abs(window.scrollY-sectionTop(index));
+      if(distance<minDistance){minDistance=distance;nearest=index;}
     });
     return nearest;
   };
 
-  // Align the target panel with the sticky stack, then animate the incoming panel
-  // upward over the previous panel. The visual reveal is exactly 700ms.
+  // Animate the document's scroll position itself. This lets each sticky panel
+  // physically enter from below and cover the previous panel instead of jumping
+  // to the destination and animating after it is already visible.
   const goToSection=(requestedIndex)=>{
     if(isAnimating||!sections.length)return;
     const index=Math.max(0,Math.min(sections.length-1,requestedIndex));
-    const section=sections[index];
-    const current=nearestSection();
-    if(index===current)return;
+    const target=sectionTop(index);
+    const start=window.scrollY;
+    const distance=target-start;
+    if(Math.abs(distance)<3)return;
 
     isAnimating=true;
-    if(unlockTimer)clearTimeout(unlockTimer);
-    window.scrollTo({top:sectionTop(index),left:0,behavior:"auto"});
-    section.classList.add("stack-visible");
+    sections[index].classList.add("stack-visible");
 
     if(reducedMotion){
-      section.classList.remove("stack-entering","stack-entering-prev");
+      window.scrollTo({top:target,left:0,behavior:"auto"});
       isAnimating=false;
       return;
     }
 
-    section.classList.remove("stack-entering","stack-entering-prev");
-    void section.offsetWidth;
-    section.classList.add(index>current?"stack-entering":"stack-entering-prev");
-
-    const finish=event=>{
-      if(event&& !["stackedSectionReveal","stackedSectionRevealPrev"].includes(event.animationName))return;
-      section.classList.remove("stack-entering","stack-entering-prev");
-      section.removeEventListener("animationend",finish);
-      if(unlockTimer)clearTimeout(unlockTimer);
-      isAnimating=false;
+    const started=performance.now();
+    const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const animate=now=>{
+      const progress=Math.min(1,(now-started)/STACK_REVEAL_MS);
+      const eased=easeInOutCubic(progress);
+      window.scrollTo({top:start+distance*eased,left:0,behavior:"auto"});
+      if(progress<1){
+        requestAnimationFrame(animate);
+      }else{
+        window.scrollTo({top:target,left:0,behavior:"auto"});
+        isAnimating=false;
+      }
     };
-    section.addEventListener("animationend",finish);
-    unlockTimer=setTimeout(()=>finish(),STACK_REVEAL_MS+80);
+    requestAnimationFrame(animate);
   };
 
   if("IntersectionObserver" in window){
@@ -87,7 +88,7 @@ if(document.body.classList.contains("home-page")){
   if(!isMobile){
     // Desktop mouse wheel and trackpad: consume native scrolling and move one slide.
     document.addEventListener("wheel",event=>{
-      if(event.ctrlKey||event.metaKey)return;
+      if(window.innerWidth<=680||event.ctrlKey||event.metaKey)return;
       if(event.target.closest("input,textarea,select,[contenteditable='true']"))return;
       event.preventDefault();
       if(isAnimating)return;
@@ -107,7 +108,7 @@ if(document.body.classList.contains("home-page")){
   
     // Keyboard and accessibility navigation.
     document.addEventListener("keydown",event=>{
-      if(event.altKey||event.ctrlKey||event.metaKey)return;
+      if(window.innerWidth<=680||event.altKey||event.ctrlKey||event.metaKey)return;
       if(event.target.closest("a,button,input,textarea,select,[contenteditable='true']"))return;
       const next=["ArrowDown","PageDown"," "].includes(event.key);
       const previous=["ArrowUp","PageUp"].includes(event.key);
