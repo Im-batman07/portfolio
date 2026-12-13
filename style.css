@@ -614,3 +614,11 @@ html.home-snap{
     will-change:auto;
   }
 }
+
+/* Exact 700ms timing for the incoming stacked section reveal. */
+.home-page main>.stack-section,
+.home-page main>.stack-section.stack-visible{
+  transition-property:transform,opacity,filter!important;
+  transition-duration:700ms,700ms,700ms!important;
+  transition-timing-function:cubic-bezier(.22,.72,.18,1),ease,ease!important;
+}
