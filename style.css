@@ -623,22 +623,24 @@ html.home-snap{
   transition-timing-function:cubic-bezier(.22,.72,.18,1),ease,ease!important;
 }
 
-/* Video-inspired stacked slide: incoming panel glides horizontally over the outgoing panel. */
-@keyframes stackedSectionSlide{
-  from{transform:translate3d(100%,0,0);opacity:.94}
+/* Stacked reveal: the incoming full-screen panel rises from below and covers the previous panel. */
+@keyframes stackedSectionReveal{
+  from{transform:translate3d(0,100%,0);opacity:1}
   to{transform:translate3d(0,0,0);opacity:1}
 }
-@keyframes stackedSectionSlidePrev{
-  from{transform:translate3d(-100%,0,0);opacity:.94}
+@keyframes stackedSectionRevealPrev{
+  from{transform:translate3d(0,-100%,0);opacity:1}
   to{transform:translate3d(0,0,0);opacity:1}
 }
 .home-page main>.stack-section.stack-entering{
-  animation:stackedSectionSlide 700ms cubic-bezier(.22,.72,.18,1) both!important;
-  will-change:transform,opacity;
+  animation:stackedSectionReveal 700ms cubic-bezier(.22,.72,.18,1) both!important;
+  will-change:transform;
+  backface-visibility:hidden;
 }
 .home-page main>.stack-section.stack-entering-prev{
-  animation:stackedSectionSlidePrev 700ms cubic-bezier(.22,.72,.18,1) both!important;
-  will-change:transform,opacity;
+  animation:stackedSectionRevealPrev 700ms cubic-bezier(.22,.72,.18,1) both!important;
+  will-change:transform;
+  backface-visibility:hidden;
 }
 @media(prefers-reduced-motion:reduce){
   .home-page main>.stack-section.stack-entering,
