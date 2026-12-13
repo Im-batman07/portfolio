@@ -36,18 +36,15 @@ if(document.body.classList.contains("home-page")){
     return nearest;
   };
 
-  // Bring the next/previous section in as a fixed overlay. The current panel
-  // stays underneath during the reveal, so there is no instant scroll jump.
+  // Use a temporary viewport overlay for the incoming slide. This keeps the
+  // current slide visible underneath for the entire reveal, avoiding a flash/jump.
   const goToSection=(requestedIndex)=>{
     if(isAnimating||!sections.length)return;
     const index=Math.max(0,Math.min(sections.length-1,requestedIndex));
     const current=nearestSection();
     if(index===current)return;
-
     const section=sections[index];
     const target=sectionTop(index);
-    const direction=index>current?"next":"prev";
-    const animationClass=direction==="next"?"stack-transition-next":"stack-transition-prev";
 
     if(reducedMotion){
       window.scrollTo({top:target,left:0,behavior:"auto"});
@@ -56,35 +53,35 @@ if(document.body.classList.contains("home-page")){
     }
 
     isAnimating=true;
-    const placeholder=document.createElement("div");
-    placeholder.className="stack-section-placeholder";
-    placeholder.setAttribute("aria-hidden","true");
-    placeholder.style.height=section.offsetHeight+"px";
-    section.parentNode.insertBefore(placeholder,section);
+    const overlay=document.createElement("div");
+    overlay.className="stack-transition-overlay "+(index>current?"from-below":"from-above");
+    overlay.setAttribute("aria-hidden","true");
 
-    section.classList.add("stack-visible");
-    section.classList.remove("stack-transition-next","stack-transition-prev");
-    void section.offsetWidth;
-    section.classList.add(animationClass);
+    const preview=section.cloneNode(true);
+    preview.classList.remove("stack-entering","stack-entering-prev","stack-transition-next","stack-transition-prev");
+    preview.classList.add("stack-transition-preview","stack-visible","visible");
+    preview.querySelectorAll(".reveal").forEach(item=>item.classList.add("visible"));
+    preview.querySelectorAll("[id]").forEach(item=>item.removeAttribute("id"));
+    preview.removeAttribute("id");
+    overlay.appendChild(preview);
+    document.body.appendChild(overlay);
 
     let finished=false;
     const finish=()=>{
       if(finished)return;
       finished=true;
-      section.removeEventListener("animationend",onAnimationEnd);
-
-      // While the panel is still fixed over the old slide, align the document
-      // behind it. Then restore its natural sticky position without a visual flash.
+      overlay.removeEventListener("animationend",onAnimationEnd);
+      // Reveal the real target slide behind the overlay before removing the overlay.
+      section.classList.add("stack-visible");
       window.scrollTo({top:target,left:0,behavior:"auto"});
-      section.classList.remove("stack-transition-next","stack-transition-prev");
-      placeholder.remove();
+      overlay.remove();
       isAnimating=false;
     };
     const onAnimationEnd=event=>{
-      if(event.target===section&&["stackOverlayEnter","stackOverlayEnterPrev"].includes(event.animationName))finish();
+      if(event.target===overlay&&event.animationName==="stackSlideOverlayIn")finish();
     };
-    section.addEventListener("animationend",onAnimationEnd);
-    window.setTimeout(finish,STACK_REVEAL_MS+100);
+    overlay.addEventListener("animationend",onAnimationEnd);
+    window.setTimeout(finish,STACK_REVEAL_MS+120);
   };
 
   if("IntersectionObserver" in window){
