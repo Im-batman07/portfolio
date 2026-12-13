@@ -4,6 +4,24 @@ document.addEventListener("DOMContentLoaded",()=>{const menu=document.querySelec
 let lastY=window.scrollY;
 window.addEventListener("scroll",()=>{const header=document.querySelector(".site-header");if(!header||window.innerWidth>680)return;const y=window.scrollY;if(y<20){header.classList.remove("header-hidden")}else if(y>lastY+8){header.classList.add("header-hidden")}else if(y<lastY-8){header.classList.remove("header-hidden")}lastY=y},{passive:true});
 
+// Enable section-by-section snapping and stacked reveal only on the homepage.
+if(document.body.classList.contains("home-page")){
+  document.documentElement.classList.add("home-snap");
+  const stackSections=document.querySelectorAll("main > .stack-section");
+  if("IntersectionObserver" in window){
+    const stackObserver=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          entry.target.classList.add("stack-visible");
+        }
+      });
+    },{threshold:.18,rootMargin:"-6% 0px -8% 0px"});
+    stackSections.forEach(section=>stackObserver.observe(section));
+  }else{
+    stackSections.forEach(section=>section.classList.add("stack-visible"));
+  }
+}
+
 // Inject one consistent icon-based liquid-glass navigation on every page.
 const path=location.pathname.split("/").pop()||"index.html";
 const links=[
