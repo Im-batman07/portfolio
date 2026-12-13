@@ -81,7 +81,7 @@ if(document.body.classList.contains("home-page")){
       isAnimating=false;
     };
     const onAnimationEnd=event=>{
-      if(event.target===section&&event.animationName==="stackOverlayEnter")finish();
+      if(event.target===section&&["stackOverlayEnter","stackOverlayEnterPrev"].includes(event.animationName))finish();
     };
     section.addEventListener("animationend",onAnimationEnd);
     window.setTimeout(finish,STACK_REVEAL_MS+100);
