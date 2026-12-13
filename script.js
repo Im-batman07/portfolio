@@ -36,40 +36,55 @@ if(document.body.classList.contains("home-page")){
     return nearest;
   };
 
-  // Animate the document's scroll position itself. This lets each sticky panel
-  // physically enter from below and cover the previous panel instead of jumping
-  // to the destination and animating after it is already visible.
+  // Bring the next/previous section in as a fixed overlay. The current panel
+  // stays underneath during the reveal, so there is no instant scroll jump.
   const goToSection=(requestedIndex)=>{
     if(isAnimating||!sections.length)return;
     const index=Math.max(0,Math.min(sections.length-1,requestedIndex));
-    const target=sectionTop(index);
-    const start=window.scrollY;
-    const distance=target-start;
-    if(Math.abs(distance)<3)return;
+    const current=nearestSection();
+    if(index===current)return;
 
-    isAnimating=true;
-    sections[index].classList.add("stack-visible");
+    const section=sections[index];
+    const target=sectionTop(index);
+    const direction=index>current?"next":"prev";
+    const animationClass=direction==="next"?"stack-transition-next":"stack-transition-prev";
 
     if(reducedMotion){
       window.scrollTo({top:target,left:0,behavior:"auto"});
-      isAnimating=false;
+      section.classList.add("stack-visible");
       return;
     }
 
-    const started=performance.now();
-    const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
-    const animate=now=>{
-      const progress=Math.min(1,(now-started)/STACK_REVEAL_MS);
-      const eased=easeInOutCubic(progress);
-      window.scrollTo({top:start+distance*eased,left:0,behavior:"auto"});
-      if(progress<1){
-        requestAnimationFrame(animate);
-      }else{
-        window.scrollTo({top:target,left:0,behavior:"auto"});
-        isAnimating=false;
-      }
+    isAnimating=true;
+    const placeholder=document.createElement("div");
+    placeholder.className="stack-section-placeholder";
+    placeholder.setAttribute("aria-hidden","true");
+    placeholder.style.height=section.offsetHeight+"px";
+    section.parentNode.insertBefore(placeholder,section);
+
+    section.classList.add("stack-visible");
+    section.classList.remove("stack-transition-next","stack-transition-prev");
+    void section.offsetWidth;
+    section.classList.add(animationClass);
+
+    let finished=false;
+    const finish=()=>{
+      if(finished)return;
+      finished=true;
+      section.removeEventListener("animationend",onAnimationEnd);
+
+      // While the panel is still fixed over the old slide, align the document
+      // behind it. Then restore its natural sticky position without a visual flash.
+      window.scrollTo({top:target,left:0,behavior:"auto"});
+      section.classList.remove("stack-transition-next","stack-transition-prev");
+      placeholder.remove();
+      isAnimating=false;
     };
-    requestAnimationFrame(animate);
+    const onAnimationEnd=event=>{
+      if(event.target===section&&event.animationName==="stackOverlayEnter")finish();
+    };
+    section.addEventListener("animationend",onAnimationEnd);
+    window.setTimeout(finish,STACK_REVEAL_MS+100);
   };
 
   if("IntersectionObserver" in window){
