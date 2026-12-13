@@ -571,3 +571,46 @@ html.home-snap{
     transition:none!important;
   }
 }
+
+/* Preserve the stacked-panel reveal interaction — 700ms throughout. */
+.home-page main{
+  position:relative;
+  isolation:isolate;
+  overflow:visible;
+}
+.home-page main>.stack-section{
+  position:sticky!important;
+  top:76px;
+  min-height:calc(100svh - 76px);
+  scroll-snap-align:none!important;
+  scroll-snap-stop:normal!important;
+  backface-visibility:hidden;
+  will-change:transform,opacity;
+  transition:
+    transform 700ms cubic-bezier(.22,.72,.18,1),
+    opacity 700ms ease,
+    filter 700ms ease!important;
+}
+.home-page main>.stack-section.stack-visible{
+  transform:translate3d(0,0,0) scale(1);
+  opacity:1;
+  filter:saturate(1);
+}
+.home-page main>.stack-section:nth-child(1){z-index:1}
+.home-page main>.stack-section:nth-child(2){z-index:2}
+.home-page main>.stack-section:nth-child(3){z-index:3}
+.home-page main>.stack-section:nth-child(4){z-index:4}
+.home-page main>.stack-section:nth-child(5){z-index:5}
+@media(max-width:900px){
+  .home-page main>.stack-section{
+    top:64px;
+    min-height:calc(100svh - 64px);
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page main>.stack-section,
+  .home-page main>.stack-section.stack-visible{
+    transition:none!important;
+    will-change:auto;
+  }
+}
