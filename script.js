@@ -41,7 +41,8 @@ if(document.body.classList.contains("home-page")){
     if(isAnimating||!sections.length)return;
     const index=Math.max(0,Math.min(sections.length-1,requestedIndex));
     const section=sections[index];
-    if(index===nearestSection())return;
+    const current=nearestSection();
+    if(index===current)return;
 
     isAnimating=true;
     if(unlockTimer)clearTimeout(unlockTimer);
@@ -49,18 +50,18 @@ if(document.body.classList.contains("home-page")){
     section.classList.add("stack-visible");
 
     if(reducedMotion){
-      section.classList.remove("stack-entering");
+      section.classList.remove("stack-entering","stack-entering-prev");
       isAnimating=false;
       return;
     }
 
-    section.classList.remove("stack-entering");
+    section.classList.remove("stack-entering","stack-entering-prev");
     void section.offsetWidth;
-    section.classList.add("stack-entering");
+    section.classList.add(index>current?"stack-entering":"stack-entering-prev");
 
     const finish=event=>{
-      if(event&&event.animationName!=="stackedSectionRise")return;
-      section.classList.remove("stack-entering");
+      if(event&& !["stackedSectionSlide","stackedSectionSlidePrev"].includes(event.animationName))return;
+      section.classList.remove("stack-entering","stack-entering-prev");
       section.removeEventListener("animationend",finish);
       if(unlockTimer)clearTimeout(unlockTimer);
       isAnimating=false;
