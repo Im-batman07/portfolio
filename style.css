@@ -821,3 +821,30 @@ body.home-page:before{
     animation-duration:700ms!important;
   }
 }
+
+/* Reliable stacked reveal: panels stay sticky and are revealed by 700ms scroll travel.
+   Remove the separate post-jump animation so the incoming panel never flashes in place. */
+.home-page main>.stack-section.stack-entering,
+.home-page main>.stack-section.stack-entering-prev{
+  animation:none!important;
+  transform:none!important;
+}
+@media (min-width:681px){
+  .home-page main>.stack-section{
+    position:sticky!important;
+    top:104px!important;
+    min-height:calc(100svh - 104px);
+    transition:opacity 240ms ease,filter 240ms ease!important;
+  }
+}
+@media (max-width:680px){
+  .home-page main>.stack-section{
+    position:relative!important;
+    top:auto!important;
+    min-height:0!important;
+    height:auto!important;
+    transition:none!important;
+    transform:none!important;
+    animation:none!important;
+  }
+}
