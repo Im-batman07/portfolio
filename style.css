@@ -994,11 +994,11 @@ body.home-page main>.hero-showcase{
 }
 
 
-/* Slow portrait zoom-out on hover (desktop only). */
+/* Slow portrait zoom-in on hover (desktop only). */
 @media (hover:hover) and (min-width:681px){
   .showcase-portrait{
     pointer-events:auto!important;
-    cursor:zoom-out;
+    cursor:zoom-in;
   }
   .portrait-cutout{
     transform:scale(1);
@@ -1007,7 +1007,7 @@ body.home-page main>.hero-showcase{
     will-change:transform;
   }
   .showcase-portrait:hover .portrait-cutout{
-    transform:scale(.88);
+    transform:scale(1.12);
   }
 }
 
