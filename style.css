@@ -992,3 +992,81 @@ body.home-page main>.hero-showcase{
       linear-gradient(135deg,#171016 0%,#120d12 52%,#0b0a10 100%)!important;
   }
 }
+
+
+/* Slow portrait zoom-out on hover (desktop only). */
+@media (hover:hover) and (min-width:681px){
+  .showcase-portrait{
+    pointer-events:auto!important;
+    cursor:zoom-out;
+  }
+  .portrait-cutout{
+    transform:scale(1);
+    transform-origin:center bottom;
+    transition:transform 900ms cubic-bezier(.2,.7,.25,1)!important;
+    will-change:transform;
+  }
+  .showcase-portrait:hover .portrait-cutout{
+    transform:scale(.88);
+  }
+}
+
+/* Reliable stacked reveal overlay: the next slide visibly rises over the current one. */
+.stack-transition-overlay{
+  position:fixed;
+  z-index:190;
+  top:104px;
+  right:0;
+  bottom:0;
+  left:0;
+  overflow:hidden;
+  pointer-events:none;
+  background:#171016;
+  will-change:transform;
+  backface-visibility:hidden;
+}
+.stack-transition-preview{
+  display:block!important;
+  position:relative!important;
+  top:auto!important;
+  right:auto!important;
+  bottom:auto!important;
+  left:auto!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100%!important;
+  height:100%!important;
+  margin:0!important;
+  overflow-y:auto!important;
+  opacity:1!important;
+  visibility:visible!important;
+  transform:none!important;
+  animation:none!important;
+  transition:none!important;
+}
+.stack-transition-preview .reveal{
+  opacity:1!important;
+  transform:none!important;
+}
+@keyframes stackSlideOverlayIn{
+  from{transform:translate3d(0,100%,0)}
+  to{transform:translate3d(0,0,0)}
+}
+@keyframes stackSlideOverlayBack{
+  from{transform:translate3d(0,-100%,0)}
+  to{transform:translate3d(0,0,0)}
+}
+@media(min-width:681px){
+  .stack-transition-overlay.from-below{
+    animation:stackSlideOverlayIn 700ms cubic-bezier(.22,.72,.18,1) both;
+  }
+  .stack-transition-overlay.from-above{
+    animation:stackSlideOverlayBack 700ms cubic-bezier(.22,.72,.18,1) both;
+  }
+}
+@media(max-width:680px){
+  .stack-transition-overlay{display:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .stack-transition-overlay{animation:none!important}
+}
