@@ -622,3 +622,20 @@ html.home-snap{
   transition-duration:700ms,700ms,700ms!important;
   transition-timing-function:cubic-bezier(.22,.72,.18,1),ease,ease!important;
 }
+
+/* Incoming stacked panel rises over the previous panel in exactly 700ms. */
+@keyframes stackedSectionRise{
+  from{transform:translate3d(0,100%,0);opacity:.96}
+  to{transform:translate3d(0,0,0);opacity:1}
+}
+.home-page main>.stack-section.stack-entering{
+  animation:stackedSectionRise 700ms cubic-bezier(.22,.72,.18,1) both!important;
+  will-change:transform,opacity;
+}
+@media(prefers-reduced-motion:reduce){
+  .home-page main>.stack-section.stack-entering{
+    animation:none!important;
+    transform:translate3d(0,0,0)!important;
+    opacity:1!important;
+  }
+}
