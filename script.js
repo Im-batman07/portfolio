@@ -4,95 +4,139 @@ document.addEventListener("DOMContentLoaded",()=>{const menu=document.querySelec
 let lastY=window.scrollY;
 window.addEventListener("scroll",()=>{const header=document.querySelector(".site-header");if(!header||window.innerWidth>680)return;const y=window.scrollY;if(y<20){header.classList.remove("header-hidden")}else if(y>lastY+8){header.classList.add("header-hidden")}else if(y<lastY-8){header.classList.remove("header-hidden")}lastY=y},{passive:true});
 
-// Homepage slide-by-slide navigation and stacked section reveal.
+// Homepage: reliable one-panel-at-a-time navigation.
 if(document.body.classList.contains("home-page")){
   document.documentElement.classList.add("home-snap");
+
   const main=document.querySelector(".home-page main");
-  const stackSections=Array.from(document.querySelectorAll("main > .stack-section"));
+  const sections=Array.from(main?.querySelectorAll(":scope > .stack-section")||[]);
   const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let slideLock=false;
-  let lockTimer=null;
+  const HEADER_HEIGHT=()=>window.innerWidth<=900?64:76;
+  const ANIMATION_MS=700;
+  let isAnimating=false;
+  let wheelDelta=0;
+  let wheelTimer=null;
+  let touchStartX=0,touchStartY=0,touching=false,touchMoved=false;
 
-  const headerOffset=()=>window.innerWidth<=900?64:76;
-  const targetTop=(section)=>main.getBoundingClientRect().top+window.scrollY+section.offsetTop-headerOffset();
-
-  const currentSlideIndex=()=>{
-    const scrollY=window.scrollY;
-    let bestIndex=0,bestDistance=Infinity;
-    stackSections.forEach((section,index)=>{
-      const distance=Math.abs(scrollY-targetTop(section));
-      if(distance<bestDistance){bestDistance=distance;bestIndex=index;}
-    });
-    return bestIndex;
+  // Use normal-flow section heights. getBoundingClientRect() is unsuitable here
+  // because sticky panels keep their visual top position while scrolling.
+  const sectionTop=(index)=>{
+    const mainTop=main.getBoundingClientRect().top+window.scrollY;
+    const previousHeight=sections.slice(0,index).reduce((sum,section)=>sum+section.offsetHeight,0);
+    return Math.max(0,mainTop+previousHeight-HEADER_HEIGHT());
   };
 
-  const goToSlide=(index)=>{
-    const bounded=Math.max(0,Math.min(stackSections.length-1,index));
-    const section=stackSections[bounded];
-    if(!section)return;
-    slideLock=true;
-    if(lockTimer)clearTimeout(lockTimer);
-    window.scrollTo({top:targetTop(section),behavior:reducedMotion?"auto":"smooth"});
-    section.classList.add("stack-visible");
-    lockTimer=setTimeout(()=>{slideLock=false;},reducedMotion?80:950);
+  const nearestSection=()=>{
+    let nearest=0,distance=Infinity;
+    sections.forEach((section,index)=>{
+      const d=Math.abs(window.scrollY-sectionTop(index));
+      if(d<distance){distance=d;nearest=index;}
+    });
+    return nearest;
+  };
+
+  const goToSection=(requestedIndex)=>{
+    if(isAnimating||!sections.length)return;
+    const index=Math.max(0,Math.min(sections.length-1,requestedIndex));
+    const target=sectionTop(index);
+    const start=window.scrollY;
+    const distance=target-start;
+    if(Math.abs(distance)<2)return;
+
+    isAnimating=true;
+    sections[index].classList.add("stack-visible");
+
+    if(reducedMotion){
+      window.scrollTo(0,target);
+      isAnimating=false;
+      return;
+    }
+
+    const started=performance.now();
+    const easeInOutCubic=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+    const animate=now=>{
+      const progress=Math.min(1,(now-started)/ANIMATION_MS);
+      const eased=easeInOutCubic(progress);
+      window.scrollTo(0,start+distance*eased);
+      if(progress<1){
+        requestAnimationFrame(animate);
+      }else{
+        window.scrollTo(0,target);
+        isAnimating=false;
+      }
+    };
+    requestAnimationFrame(animate);
   };
 
   if("IntersectionObserver" in window){
-    const stackObserver=new IntersectionObserver(entries=>{
+    const revealObserver=new IntersectionObserver(entries=>{
       entries.forEach(entry=>{
         if(entry.isIntersecting)entry.target.classList.add("stack-visible");
       });
-    },{threshold:.16,rootMargin:"-5% 0px -5% 0px"});
-    stackSections.forEach(section=>stackObserver.observe(section));
+    },{threshold:.12});
+    sections.forEach(section=>revealObserver.observe(section));
   }else{
-    stackSections.forEach(section=>section.classList.add("stack-visible"));
+    sections.forEach(section=>section.classList.add("stack-visible"));
   }
 
-  // Mouse wheel / trackpad: one gesture advances exactly one full panel.
+  // Desktop mouse wheel and trackpad: consume native scrolling and move one slide.
   document.addEventListener("wheel",event=>{
-    if(event.ctrlKey||event.metaKey||Math.abs(event.deltaY)<12)return;
+    if(event.ctrlKey||event.metaKey)return;
+    if(event.target.closest("input,textarea,select,[contenteditable='true']"))return;
     event.preventDefault();
-    if(slideLock)return;
-    goToSlide(currentSlideIndex()+(event.deltaY>0?1:-1));
-  },{passive:false});
+    if(isAnimating)return;
 
-  // Touch: convert a vertical swipe into one slide step, not free scrolling.
-  let touchStartY=0,touchStartX=0,touchActive=false,touchMoved=false;
+    const unit=event.deltaMode===1?16:event.deltaMode===2?window.innerHeight:1;
+    wheelDelta+=event.deltaY*unit;
+    if(wheelTimer)clearTimeout(wheelTimer);
+    wheelTimer=setTimeout(()=>{wheelDelta=0;},140);
+
+    if(Math.abs(wheelDelta)>=28){
+      const direction=wheelDelta>0?1:-1;
+      wheelDelta=0;
+      goToSection(nearestSection()+direction);
+    }
+  },{passive:false,capture:true});
+
+  // Mobile vertical swipes become a single 700ms slide transition.
   document.addEventListener("touchstart",event=>{
-    const target=event.target;
-    if(target.closest("a,button,input,textarea,select,.bottom-nav")){touchActive=false;return;}
-    const touch=event.touches[0];
-    touchStartY=touch.clientY;touchStartX=touch.clientX;
-    touchActive=true;touchMoved=false;
+    if(event.touches.length!==1){touching=false;return;}
+    if(event.target.closest("a,button,input,textarea,select,.bottom-nav")){touching=false;return;}
+    touchStartY=event.touches[0].clientY;
+    touchStartX=event.touches[0].clientX;
+    touching=true;
+    touchMoved=false;
   },{passive:true});
+
   document.addEventListener("touchmove",event=>{
-    if(!touchActive)return;
-    const touch=event.touches[0];
-    const dy=touchStartY-touch.clientY,dx=touchStartX-touch.clientX;
-    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>12){
+    if(!touching||event.touches.length!==1)return;
+    const dx=event.touches[0].clientX-touchStartX;
+    const dy=event.touches[0].clientY-touchStartY;
+    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){
       touchMoved=true;
       event.preventDefault();
     }
   },{passive:false});
+
   document.addEventListener("touchend",event=>{
-    if(!touchActive)return;
+    if(!touching)return;
     const touch=event.changedTouches[0];
     const delta=touchStartY-touch.clientY;
-    if(touchMoved&&Math.abs(delta)>48&&!slideLock){
-      goToSlide(currentSlideIndex()+(delta>0?1:-1));
+    if(touchMoved&&Math.abs(delta)>42&&!isAnimating){
+      goToSection(nearestSection()+(delta>0?1:-1));
     }
-    touchActive=false;
+    touching=false;
   },{passive:true});
 
-  // Keyboard support for full-panel navigation.
+  // Keyboard and accessibility navigation.
   document.addEventListener("keydown",event=>{
-    const target=event.target;
-    if(target.closest("a,button,input,textarea,select,[contenteditable='true']"))return;
-    const down=["ArrowDown","PageDown"," "].includes(event.key);
-    const up=["ArrowUp","PageUp"].includes(event.key);
-    if(!down&&!up)return;
+    if(event.altKey||event.ctrlKey||event.metaKey)return;
+    if(event.target.closest("a,button,input,textarea,select,[contenteditable='true']"))return;
+    const next=["ArrowDown","PageDown"," "].includes(event.key);
+    const previous=["ArrowUp","PageUp"].includes(event.key);
+    if(!next&&!previous)return;
     event.preventDefault();
-    if(!slideLock)goToSlide(currentSlideIndex()+(down?1:-1));
+    goToSection(nearestSection()+(next?1:-1));
   });
 }
 
