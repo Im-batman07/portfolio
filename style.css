@@ -1223,3 +1223,41 @@ body.home-page main>.hero-showcase{
     overflow-y:visible!important;
   }
 }
+
+
+/* Mobile native scrolling: continuous browser scroll, no snap or scripted locking. */
+@media screen and (max-width:680px){
+  html,
+  html.home-snap{
+    height:auto!important;
+    min-height:100%!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+    scroll-snap-type:none!important;
+    scroll-snap-stop:normal!important;
+    scroll-behavior:auto!important;
+    overscroll-behavior-y:auto!important;
+    touch-action:pan-y!important;
+  }
+  body,
+  body.home-page{
+    height:auto!important;
+    min-height:100vh!important;
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+    overscroll-behavior-y:auto!important;
+    touch-action:pan-y!important;
+  }
+  body.home-page main,
+  body.home-page main>.stack-section{
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    overflow:visible!important;
+    position:relative!important;
+    top:auto!important;
+    scroll-snap-align:none!important;
+    scroll-snap-stop:normal!important;
+    touch-action:pan-y!important;
+  }
+}
