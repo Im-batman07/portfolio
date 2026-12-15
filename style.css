@@ -1201,3 +1201,25 @@ body.home-page main>.hero-showcase{
     max-height:560px!important;
   }
 }
+
+
+/* Mobile swipe fix: an earlier pan-x rule disabled vertical touch scrolling
+   on the homepage. Allow native vertical page swipes on every portfolio page. */
+@media (max-width:680px){
+  html,
+  body,
+  body.home-page,
+  body.home-page main,
+  body.home-page main>.stack-section{
+    touch-action:pan-y!important;
+    overscroll-behavior-y:auto!important;
+  }
+  html.home-snap{
+    touch-action:pan-y!important;
+    scroll-snap-type:none!important;
+  }
+  .home-page main{
+    overflow-x:hidden!important;
+    overflow-y:visible!important;
+  }
+}
