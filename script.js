@@ -198,13 +198,23 @@ const buildPageSkeleton=async destination=>{
     if(node.textContent.trim())node.classList.add("skeleton-text");
   });
 
-  // Replace image pixels with a shimmer block of the same dimensions.
-  mainClone.querySelectorAll("img, picture, video").forEach(node=>node.classList.add("skeleton-media"));
+  // Replace image/video pixels with shimmer blocks while retaining their classes
+  // so the destination page's original sizing rules continue to shape the placeholder.
+  mainClone.querySelectorAll("img,video").forEach(node=>{
+    const placeholder=document.createElement("div");
+    placeholder.className=(node.className||"")+" skeleton-media";
+    placeholder.setAttribute("aria-hidden","true");
+    placeholder.style.width=node.style.width||"100%";
+    placeholder.style.height=node.style.height||"100%";
+    placeholder.style.aspectRatio=node.style.aspectRatio||"auto";
+    node.replaceWith(placeholder);
+  });
   mainClone.querySelectorAll("iframe").forEach(frame=>{
     const placeholder=document.createElement("div");
     placeholder.className="skeleton-iframe";
-    placeholder.style.minHeight=getComputedStyle(frame).height;
-    placeholder.style.height=getComputedStyle(frame).height;
+    const frameHeight=window.innerWidth<=430?"860px":"820px";
+    placeholder.style.minHeight=frameHeight;
+    placeholder.style.height=frameHeight;
     frame.replaceWith(placeholder);
   });
 
