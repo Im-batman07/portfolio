@@ -6,8 +6,25 @@ window.addEventListener("scroll",()=>{const header=document.querySelector(".site
 
 // Homepage: reliable one-panel-at-a-time navigation.
 if(document.body.classList.contains("home-page")){
-  const isMobile=window.matchMedia("(max-width:680px)").matches;
-  if(!isMobile)document.documentElement.classList.add("home-snap");
+  const mobileQuery=window.matchMedia("(max-width:680px)");
+  const isMobile=mobileQuery.matches;
+  const syncScrollMode=()=>{
+    if(mobileQuery.matches){
+      document.documentElement.classList.remove("home-snap");
+      document.documentElement.style.scrollSnapType="none";
+      document.documentElement.style.scrollBehavior="auto";
+      document.body.style.overflowY="auto";
+      document.body.style.touchAction="pan-y";
+    }else{
+      document.documentElement.style.removeProperty("scroll-snap-type");
+      document.documentElement.style.removeProperty("scroll-behavior");
+      document.body.style.removeProperty("overflow-y");
+      document.body.style.removeProperty("touch-action");
+      document.documentElement.classList.add("home-snap");
+    }
+  };
+  syncScrollMode();
+  mobileQuery.addEventListener("change",syncScrollMode);
 
   const main=document.querySelector(".home-page main");
   const sections=Array.from(main?.querySelectorAll(":scope > .stack-section")||[]);
