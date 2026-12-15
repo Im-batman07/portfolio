@@ -1070,3 +1070,105 @@ body.home-page main>.hero-showcase{
 @media(prefers-reduced-motion:reduce){
   .stack-transition-overlay{animation:none!important}
 }
+
+
+/* Destination-aware skeleton loader. Its cloned header and main sections preserve
+   the next page's real layout, typography geometry, card grid and responsive spacing. */
+.page-skeleton-overlay{
+  position:fixed;
+  inset:0;
+  z-index:10000;
+  overflow:auto;
+  overscroll-behavior:contain;
+  isolation:isolate;
+  background:
+    radial-gradient(circle at 15% 10%,rgba(122,92,255,.18),transparent 30%),
+    radial-gradient(circle at 85% 35%,rgba(174,143,255,.12),transparent 28%),
+    linear-gradient(145deg,#0e0d26 0%,#17153b 55%,#0f0e28 100%);
+  pointer-events:none;
+  animation:skeletonOverlayIn 180ms ease-out both;
+}
+.page-skeleton-overlay.home-page{
+  background:
+    radial-gradient(ellipse at 51% 60%,rgba(190,45,22,.15),transparent 39%),
+    linear-gradient(135deg,#171016 0%,#120d12 52%,#0b0a10 100%);
+}
+@keyframes skeletonOverlayIn{
+  from{opacity:0}
+  to{opacity:1}
+}
+.page-skeleton-overlay .site-header{
+  pointer-events:none;
+}
+.page-skeleton-overlay .skeleton-text{
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  text-shadow:none!important;
+  background-image:linear-gradient(100deg,rgba(223,216,240,.13) 20%,rgba(245,240,255,.32) 42%,rgba(223,216,240,.13) 64%)!important;
+  background-size:220% 100%!important;
+  background-position:100% 0;
+  background-clip:text!important;
+  -webkit-background-clip:text!important;
+  animation:skeletonShimmer 1.15s linear infinite;
+}
+.page-skeleton-overlay .skeleton-control{
+  color:transparent!important;
+  -webkit-text-fill-color:transparent!important;
+  text-shadow:none!important;
+  border-color:rgba(231,224,255,.14)!important;
+  position:relative;
+  overflow:hidden;
+}
+.page-skeleton-overlay .skeleton-control:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:linear-gradient(100deg,rgba(223,216,240,.12) 20%,rgba(245,240,255,.28) 42%,rgba(223,216,240,.12) 64%);
+  background-size:220% 100%;
+  animation:skeletonShimmer 1.15s linear infinite;
+  pointer-events:none;
+}
+.page-skeleton-overlay .skeleton-card{
+  border-color:rgba(231,224,255,.13)!important;
+  background-image:linear-gradient(100deg,rgba(223,216,240,.045) 20%,rgba(245,240,255,.105) 42%,rgba(223,216,240,.045) 64%)!important;
+  background-size:220% 100%!important;
+  animation:skeletonShimmer 1.15s linear infinite;
+  box-shadow:none!important;
+}
+.page-skeleton-overlay .skeleton-media{
+  color:transparent!important;
+  font-size:0!important;
+  background:linear-gradient(100deg,rgba(223,216,240,.1) 20%,rgba(245,240,255,.23) 42%,rgba(223,216,240,.1) 64%)!important;
+  background-size:220% 100%!important;
+  object-fit:cover;
+  opacity:1!important;
+  border-color:rgba(231,224,255,.12)!important;
+  animation:skeletonShimmer 1.15s linear infinite;
+}
+.page-skeleton-overlay .skeleton-iframe{
+  width:100%;
+  border-radius:15px;
+  background:linear-gradient(100deg,rgba(223,216,240,.1) 20%,rgba(245,240,255,.23) 42%,rgba(223,216,240,.1) 64%);
+  background-size:220% 100%;
+  animation:skeletonShimmer 1.15s linear infinite;
+}
+@keyframes skeletonShimmer{
+  from{background-position:100% 0}
+  to{background-position:-120% 0}
+}
+@media(max-width:680px){
+  .page-skeleton-overlay .site-header{
+    position:relative!important;
+    transform:none!important;
+  }
+  .page-skeleton-overlay main{
+    padding-bottom:92px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .page-skeleton-overlay,
+  .page-skeleton-overlay *{
+    animation:none!important;
+  }
+}
