@@ -13,7 +13,7 @@ if(document.body.classList.contains("home-page")){
       document.documentElement.classList.remove("home-snap");
       document.documentElement.style.scrollSnapType="none";
       document.documentElement.style.scrollBehavior="auto";
-      document.body.style.overflowY="auto";
+      document.body.style.overflowY="visible";
       document.body.style.touchAction="pan-y";
     }else{
       document.documentElement.style.removeProperty("scroll-snap-type");
