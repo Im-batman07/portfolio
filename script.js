@@ -168,4 +168,77 @@ const links=[
  {href:"contact.html",label:"Contact",icon:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg>'}
 ];
 if(!document.querySelector(".bottom-nav")){const bar=document.createElement("nav");bar.className="bottom-nav";bar.setAttribute("aria-label","Mobile navigation");bar.innerHTML=links.map(l=>'<a href="'+l.href+'" class="'+(path===l.href?"active":"")+'" aria-label="'+l.label+'">'+l.icon+"<span>"+l.label+"</span></a>").join("");document.body.appendChild(bar);}
+ 
+// Destination-aware skeleton loader: fetch the clicked page and render a
+// shimmer version of its real header + main layout before navigating to it.
+const portfolioPages=new Set(["index.html","projects.html","certificates.html","skills.html","contact.html"]);
+let pageSkeletonActive=false;
+
+const buildPageSkeleton=async destination=>{
+  const response=await fetch(destination.href,{credentials:"same-origin",cache:"force-cache"});
+  if(!response.ok)throw new Error("Unable to load destination page for skeleton.");
+  const markup=await response.text();
+  const parsed=new DOMParser().parseFromString(markup,"text/html");
+  const targetBody=parsed.body;
+  const targetHeader=targetBody.querySelector(".site-header");
+  const targetMain=targetBody.querySelector("main");
+  if(!targetMain)throw new Error("Destination page has no main content.");
+
+  const overlay=document.createElement("div");
+  overlay.className="page-skeleton-overlay "+(targetBody.classList.contains("home-page")?"home-page":"inner-page");
+  overlay.setAttribute("aria-hidden","true");
+
+  if(targetHeader)overlay.appendChild(targetHeader.cloneNode(true));
+  const mainClone=targetMain.cloneNode(true);
+  overlay.appendChild(mainClone);
+
+  // Hide real copy while retaining the actual text wrapping and component geometry.
+  const textSelectors="h1,h2,h3,h4,p,small,strong,b,em,label,.section-label,.showcase-kicker,.showcase-role,.metric-index,.project-number,.cert-brand,.cert-meta,.availability,.text-link";
+  mainClone.querySelectorAll(textSelectors).forEach(node=>{
+    if(node.textContent.trim())node.classList.add("skeleton-text");
+  });
+
+  // Replace image pixels with a shimmer block of the same dimensions.
+  mainClone.querySelectorAll("img, picture, video").forEach(node=>node.classList.add("skeleton-media"));
+  mainClone.querySelectorAll("iframe").forEach(frame=>{
+    const placeholder=document.createElement("div");
+    placeholder.className="skeleton-iframe";
+    placeholder.style.minHeight=getComputedStyle(frame).height;
+    placeholder.style.height=getComputedStyle(frame).height;
+    frame.replaceWith(placeholder);
+  });
+
+  // Preserve each page's actual card grid, borders and spacing.
+  mainClone.querySelectorAll(".project-card,.project-large,.cert-card,.skill-box,.hobby-list>div,.form-card,.cta-contact-card,.stats-metric,.contact-item").forEach(node=>node.classList.add("skeleton-card"));
+  mainClone.querySelectorAll(".button,.header-cta,.circle-link,.nav a,.aside-contact,.tags a").forEach(node=>node.classList.add("skeleton-control"));
+  mainClone.querySelectorAll("input,textarea,select,button").forEach(node=>node.classList.add("skeleton-control"));
+
+  document.body.appendChild(overlay);
+  return overlay;
+};
+
+document.addEventListener("click",async event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const anchor=event.target.closest("a[href]");
+  if(!anchor||anchor.target==="_blank"||anchor.hasAttribute("download"))return;
+  let destination;
+  try{destination=new URL(anchor.href,window.location.href)}catch{return}
+  if(destination.origin!==window.location.origin)return;
+  const file=destination.pathname.split("/").pop()||"index.html";
+  if(!portfolioPages.has(file)||destination.pathname===window.location.pathname)return;
+
+  event.preventDefault();
+  if(pageSkeletonActive)return;
+  pageSkeletonActive=true;
+  try{
+    const overlay=await buildPageSkeleton(destination);
+    const minimumDisplay=window.matchMedia("(prefers-reduced-motion: reduce)").matches?80:420;
+    window.setTimeout(()=>window.location.assign(destination.href),minimumDisplay);
+  }catch(error){
+    // If fetching the next page is unavailable (for example, local file preview),
+    // fall back to normal navigation rather than trapping the visitor.
+    window.location.assign(destination.href);
+  }
+},true);
+
 });
